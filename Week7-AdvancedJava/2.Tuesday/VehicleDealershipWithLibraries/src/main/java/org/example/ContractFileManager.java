@@ -10,7 +10,6 @@ public class ContractFileManager {
             "src/main/resources/contracts.csv";
 
     public void saveContract(Contract contract) {
-
         try (FileWriter writer =
                      new FileWriter(FILE_PATH, true)) {
 
