@@ -1,54 +1,164 @@
 package org.example;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 
 public class SalesContract extends Contract {
-    private boolean financed;
 
-    public SalesContract(String date, String customerName, String customerEmail, Vehicle vehicleSold, boolean financed) {
-        super(date, customerName, customerEmail, vehicleSold);
-        this.financed = financed;
+    private boolean finance;
+
+    public SalesContract(
+            String date,
+            String customerName,
+            String customerEmail,
+            Vehicle vehicleSold,
+            boolean finance
+    ) {
+
+        super(
+                date,
+                customerName,
+                customerEmail,
+                vehicleSold
+        );
+
+        this.finance = finance;
     }
 
-    public double getSalesTaxAmount() {
-        return getVehicleSold().getPrice() * 0.05;
+    public BigDecimal getSalesTaxAmount() {
+
+        return getVehicleSold()
+                .getPrice()
+                .multiply(
+                        new BigDecimal("0.05")
+                )
+                .setScale(
+                        2,
+                        RoundingMode.HALF_UP
+                );
     }
 
-    public double getRecordingFee() {
-        return 100.00;
+    public BigDecimal getRecordingFee() {
+
+        return new BigDecimal("100");
     }
 
-    public double getProcessingFee() {
-        return getVehicleSold().getPrice() < 10000 ? 295.00 : 495.00;
-    }
+    public BigDecimal getProcessingFee() {
 
-    public boolean isFinanced() {
-        return financed;
+        if (
+                getVehicleSold()
+                        .getPrice()
+                        .compareTo(
+                                new BigDecimal("10000")
+                        ) < 0
+        ) {
+
+            return new BigDecimal("295");
+        }
+
+        return new BigDecimal("495");
     }
 
     @Override
-    public double getTotalPrice() {
-        return getVehicleSold().getPrice()
-                + getSalesTaxAmount()
-                + getRecordingFee()
-                + getProcessingFee();
+    public BigDecimal getTotalPrice() {
+
+        return getVehicleSold()
+                .getPrice()
+                .add(
+                        getSalesTaxAmount()
+                )
+                .add(
+                        getRecordingFee()
+                )
+                .add(
+                        getProcessingFee()
+                )
+                .setScale(
+                        2,
+                        RoundingMode.HALF_UP
+                );
     }
 
     @Override
-    public double getMonthlyPayment() {
-        if (!financed) {
-            return 0.00;
+    public BigDecimal getMonthlyPayment() {
+
+        if (!finance) {
+
+            return BigDecimal.ZERO;
         }
 
-        if (getVehicleSold().getPrice() >= 10000) {
-            return calculateMonthlyPayment(getTotalPrice(), 0.0425, 48);
+        BigDecimal total =
+                getTotalPrice();
+
+        BigDecimal annualRate;
+        int months;
+
+        if (
+                total.compareTo(
+                        new BigDecimal("10000")
+                ) >= 0
+        ) {
+
+            annualRate =
+                    new BigDecimal(
+                            "0.0425"
+                    );
+
+            months = 48;
+
+        } else {
+
+            annualRate =
+                    new BigDecimal(
+                            "0.0525"
+                    );
+
+            months = 24;
         }
 
-        return calculateMonthlyPayment(getTotalPrice(), 0.0525, 24);
+        BigDecimal monthlyRate =
+                annualRate.divide(
+                        new BigDecimal("12"),
+                        10,
+                        RoundingMode.HALF_UP
+                );
+
+        BigDecimal numerator =
+                total.multiply(
+                        monthlyRate
+                );
+
+        double power =
+                Math.pow(
+                        1 +
+                                monthlyRate.doubleValue(),
+                        -months
+                );
+
+        BigDecimal denominator =
+                BigDecimal.ONE.subtract(
+                        new BigDecimal(
+                                power,
+                                MathContext.DECIMAL64
+                        )
+                );
+
+        return numerator.divide(
+                denominator,
+                2,
+                RoundingMode.HALF_UP
+        );
     }
 
-    private double calculateMonthlyPayment(double principal, double annualRate, int months) {
-        double monthlyRate = annualRate / 12;
-        return principal * (monthlyRate * Math.pow(1 + monthlyRate, months))
-                / (Math.pow(1 + monthlyRate, months) - 1);
+    public boolean isFinance() {
+        return finance;
+    }
+
+    public void setFinance(
+            boolean finance
+    ) {
+
+        this.finance = finance;
     }
 }

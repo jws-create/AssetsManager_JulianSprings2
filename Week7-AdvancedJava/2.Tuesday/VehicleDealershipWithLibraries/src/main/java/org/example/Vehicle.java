@@ -1,5 +1,7 @@
 package org.example;
 
+import java.math.BigDecimal;
+
 public class Vehicle {
     private int vin;
     private int year;
@@ -8,7 +10,7 @@ public class Vehicle {
     private String color;
     private VehicleType vehicleType;
     private int odometer;
-    private double price;
+    private BigDecimal price;
 
     public Vehicle(int vin, int year, String make, String model, String color, VehicleType vehicleType, int odometer, double price) {
         this.vin = vin;
@@ -81,11 +83,11 @@ public class Vehicle {
         this.odometer = odometer;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
